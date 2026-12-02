@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ঘুম ভাঙানো অ্যালার্ম</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@500;600;700;800&display=swap">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#eef2f9;--card:#fff;--ink:#16213a;--mute:#66758f;--line:#e1e8f2;--sun:#f5b400;--sun2:#ff8a3d;--red:#d64545;--ok:#2f9e6b;--field:#f4f7fb;
+--shadow:0 1px 2px rgba(22,33,58,.04),0 8px 24px rgba(22,33,58,.07)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1424;--card:#18213a;--ink:#eef3fb;--mute:#93a5c6;--line:#2a3757;--field:#111a30;--shadow:0 1px 2px rgba(0,0,0,.3),0 10px 28px rgba(0,0,0,.35)}}
+*,*:before,*:after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hind Siliguri",system-ui,sans-serif;line-height:1.5}
+main{max-width:480px;margin:0 auto;padding:16px 16px 40px}
+
+/* ---------- ঘড়ি (হিরো কার্ড) ---------- */
+.hero{position:relative;overflow:hidden;border-radius:28px;padding:22px 22px 20px;margin-bottom:18px;color:#fff;
+  background:radial-gradient(120% 90% at 100% 0%,rgba(255,138,61,.55) 0%,rgba(255,138,61,0) 55%),
+             radial-gradient(90% 80% at 0% 100%,rgba(99,102,241,.55) 0%,rgba(99,102,241,0) 60%),
+             linear-gradient(160deg,#1b2a52 0%,#121b38 100%);
+  box-shadow:0 18px 40px rgba(18,27,56,.35)}
+.hero:before{content:"";position:absolute;right:-40px;top:-40px;width:160px;height:160px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,214,102,.55),rgba(255,214,102,0) 70%);pointer-events:none}
+.greet{display:inline-flex;align-items:center;gap:8px;font-size:.95rem;font-weight:600;padding:5px 12px;border-radius:999px;
+  background:rgba(255,255,255,.14);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.clock{display:flex;align-items:flex-end;gap:10px;margin:14px 0 2px;font-family:"Inter","Hind Siliguri",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+#hm{font-size:4.4rem;font-weight:800;letter-spacing:-.03em;line-height:1}
+.side{display:flex;flex-direction:column;gap:4px;padding-bottom:6px}
+#sec{font-size:1.5rem;font-weight:700;color:#ffd166;line-height:1}
+#ap{font-size:.8rem;font-weight:700;letter-spacing:.08em;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.18);align-self:flex-start}
+#date{font-size:1rem;opacity:.85}
+.next{display:flex;align-items:center;gap:10px;margin-top:16px;padding:11px 14px;border-radius:16px;background:rgba(255,255,255,.1);
+  border:1px solid rgba(255,255,255,.12);font-size:.95rem}
+.next svg{flex:none;width:20px;height:20px;stroke:#ffd166}
+.next b{font-weight:700}
+@media (max-width:360px){#hm{font-size:3.6rem}}
+
+/* ---------- কার্ড ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;margin-bottom:16px;box-shadow:var(--shadow)}
+.card h2{display:flex;align-items:center;gap:8px;font-size:1.05rem;margin:0 0 6px;font-weight:700}
+.card h2 svg{width:18px;height:18px;stroke:var(--sun2)}
+label{display:block;font-weight:600;font-size:.92rem;color:var(--mute);margin:12px 0 6px}
+input[type=time],input[type=text]{width:100%;font:inherit;padding:11px 14px;border:1px solid var(--line);border-radius:14px;background:var(--field);color:var(--ink)}
+input[type=time]{font-size:1.8rem;font-weight:700;font-family:"Inter",system-ui,sans-serif}
+.row{display:flex;align-items:center;gap:8px}
+.chk{display:flex;gap:10px;align-items:center;margin-top:14px;font-weight:500;color:var(--ink);font-size:1rem}
+.chk input{width:20px;height:20px;accent-color:var(--sun2)}
+button{font:inherit;font-weight:600;border:0;border-radius:14px;padding:13px 16px;cursor:pointer;
+  background:linear-gradient(135deg,var(--sun),var(--sun2));color:#2a1a00;transition:transform .08s ease,filter .15s}
+button:active{transform:scale(.98)}
+button:hover{filter:brightness(1.05)}
+button.ghost{background:transparent;border:1px solid var(--line);color:var(--ink);padding:8px 14px;border-radius:999px}
+button.del{background:transparent;color:var(--red);padding:8px 10px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--sun2);outline-offset:2px}
+.full{width:100%;margin-top:16px;font-size:1.05rem}
+.al{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.al:first-of-type{border-top:0}
+.al b{font-size:1.7rem;font-family:"Inter",system-ui,sans-serif;font-weight:700;letter-spacing:-.01em}
+.al small{color:var(--mute);display:block}
+.empty{color:var(--mute);margin:0}
+button.test{background:var(--field);color:var(--ink);border:1px dashed var(--line);margin-top:0}
+
+/* ---------- এক উইন্ডোতে সব — পেজ স্ক্রল নেই ---------- */
+html,body{height:100%;overflow:hidden}
+main{height:100dvh;max-width:1000px;margin:0 auto;padding:12px 14px;display:flex;flex-direction:column;gap:12px}
+.hero{margin-bottom:0;padding:16px 18px 14px;border-radius:24px;flex:none}
+.clock{margin:8px 0 0}
+#hm{font-size:clamp(2.8rem,9.5vh,4.4rem)}
+#sec{font-size:clamp(1.2rem,3.6vh,1.5rem)}
+.next{margin-top:10px;padding:8px 12px}
+.col{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px}
+.card{margin-bottom:0;padding:14px 16px;border-radius:20px}
+.formc{flex:none}
+.listc{flex:1;min-height:0;display:flex;flex-direction:column}
+#list{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;-ms-overflow-style:none}
+#list::-webkit-scrollbar{display:none}
+.frow{display:flex;gap:10px}
+.tp{display:flex;align-items:center;gap:6px;user-select:none;-webkit-user-select:none}
+.unit{display:flex;flex-direction:column;align-items:center;gap:2px}
+button.st{width:68px;padding:2px 0;border-radius:10px;background:var(--field);color:var(--mute);border:1px solid var(--line);font-size:.7rem;line-height:1.5;touch-action:manipulation}
+button.st:hover{filter:none;color:var(--ink)}
+.unit input{width:68px;text-align:center;font-family:"Inter",system-ui,sans-serif;font-size:2rem;font-weight:700;padding:0;border:0;background:transparent;line-height:1.2}
+.colon{font-size:1.8rem;font-weight:700;color:var(--mute);padding-bottom:2px}
+.apm{display:flex;flex-direction:column;gap:6px;margin-left:10px}
+button.ap{padding:8px 16px;border-radius:12px;background:var(--field);color:var(--mute);border:1px solid var(--line);font-size:.9rem;font-weight:700}
+button.ap.on{background:linear-gradient(135deg,var(--sun),var(--sun2));color:#2a1a00;border-color:transparent}
+button.ap:hover{filter:none}
+label{margin:6px 0 4px}
+.chk{margin-top:10px}
+input[type=time]{font-size:1.4rem;padding:8px 12px}
+input[type=text]{padding:12px 14px}
+.btns{display:flex;gap:10px;margin-top:12px}
+.btns .full{margin-top:0;padding:11px 14px;width:auto}
+.btns #add{flex:1}
+.btns .test{flex:0 0 auto}
+.al{padding:8px 0}
+.al b{font-size:1.4rem}
+.al small{font-size:.85rem}
+@media (min-width:820px){
+  main{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:20px;align-items:stretch}
+  .hero{display:flex;flex-direction:column;justify-content:center;padding:28px;border-radius:32px}
+  .hero:before{width:240px;height:240px}
+  #hm{font-size:clamp(4.4rem,13vh,7rem)}
+  #sec{font-size:clamp(1.6rem,4vh,2.2rem)}
+  #date{font-size:1.15rem}
+  .next{font-size:1.05rem;padding:13px 16px;margin-top:22px}
+  .col{gap:16px}
+  .card{padding:18px 20px}
+}
+@media (max-height:600px){
+  .hero{padding:12px 16px 10px}
+  .greet{font-size:.8rem;padding:3px 10px}
+  #date{font-size:.9rem}
+  .next{margin-top:8px;font-size:.85rem}
+  .card{padding:10px 14px}
+  .card h2{margin-bottom:0;font-size:.95rem}
+  .chk{margin-top:6px}
+  .unit input{font-size:1.6rem}
+  button.st{line-height:1.2}
+  button.ap{padding:5px 14px}
+}
+
+/* ---------- রিং স্ক্রিন ---------- */
+#ring{position:fixed;inset:0;background:var(--red);color:#fff;display:none;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:24px;z-index:9}
+#ring.on{display:flex;animation:flash .6s steps(2) infinite}
+@keyframes flash{50%{background:#a82a2a}}
+@media (prefers-reduced-motion:reduce){#ring.on{animation:none}}
+#ring h2{font-size:2rem;margin:0 0 6px}
+#q{font-size:3rem;font-weight:700;margin:14px 0}
+#ans{max-width:240px;text-align:center;font-size:2rem;}
+#prog{margin:10px 0;font-size:1.1rem}
+#ring button{background:#fff;color:#a82a2a;margin-top:14px;font-size:1.2rem}
+</style>
+</head>
+<body>
+<main>
+  <section class="hero" aria-label="বর্তমান সময়">
+    <span class="greet" id="greet">☀️ শুভ দিন</span>
+    <div class="clock">
+      <span id="hm">--:--</span>
+      <span class="side"><span id="sec">--</span><span id="ap">--</span></span>
+    </div>
+    <div id="date">&nbsp;</div>
+    <div class="next">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M5 3 2 6M19 3l3 3"/></svg>
+      <span id="next">কোনো অ্যালার্ম চালু নেই</span>
+    </div>
+  </section>
+
+  <div class="col">
+    <div class="card formc">
+      <h2><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>নতুন অ্যালার্ম</h2>
+      <label id="tl">সময়</label>
+      <div class="tp" role="group" aria-labelledby="tl">
+        <div class="unit">
+          <button type="button" class="st" data-k="h" data-d="1" aria-label="ঘণ্টা বাড়াও">▲</button>
+          <input id="hh" type="text" inputmode="numeric" maxlength="2" aria-label="ঘণ্টা" value="6">
+          <button type="button" class="st" data-k="h" data-d="-1" aria-label="ঘণ্টা কমাও">▼</button>
+        </div>
+        <span class="colon">:</span>
+        <div class="unit">
+          <button type="button" class="st" data-k="m" data-d="1" aria-label="মিনিট বাড়াও">▲</button>
+          <input id="mm" type="text" inputmode="numeric" maxlength="2" aria-label="মিনিট" value="00">
+          <button type="button" class="st" data-k="m" data-d="-1" aria-label="মিনিট কমাও">▼</button>
+        </div>
+        <div class="apm" role="group" aria-label="AM বা PM">
+          <button type="button" id="am" class="ap on">AM</button>
+          <button type="button" id="pm" class="ap">PM</button>
+        </div>
+      </div>
+      <label for="n">নাম</label>
+      <input id="n" type="text" placeholder="যেমন: ফজর / অফিস" maxlength="30">
+      <label class="chk"><input id="daily" type="checkbox" checked> প্রতিদিন বাজবে</label>
+      <div class="btns">
+        <button class="full" id="add">অ্যালার্ম সেট করো</button>
+        <button class="full test" id="test">টেস্ট</button>
+      </div>
+    </div>
+
+    <div class="card listc">
+      <h2><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5"/></svg>আমার অ্যালার্ম</h2>
+      <div id="list"></div>
+    </div>
+  </div>
+</main>
+
+<div id="ring" role="alertdialog" aria-live="assertive">
+  <h2 id="rname">ওঠো!</h2>
+  <div>বন্ধ করতে ৩টি অঙ্ক পরপর ঠিক করো</div>
+  <div id="q"></div>
+  <input id="ans" type="text" inputmode="numeric" autocomplete="off" aria-label="উত্তর">
+  <div id="prog"></div>
+  <button id="go">জমা দাও</button>
+</div>
+
+<script>
+(function(){
+  var alarms=[], fired={}, ringing=null, ctx=null, beepTimer=null, startAt=0, solved=0, ans=0, wake=null;
+  var $=function(i){return document.getElementById(i)};
+  try{alarms=JSON.parse(localStorage.getItem("hs_alarms")||"[]")}catch(e){alarms=[]}
+  function save(){try{localStorage.setItem("hs_alarms",JSON.stringify(alarms))}catch(e){}}
+  function pad(n){return (n<10?"0":"")+n}
+  function bn(s){return String(s).replace(/\d/g,function(d){return "০১২৩৪৫৬৭৮৯"[d]})}
+  function fmt(t){var p=t.split(":"),h=+p[0],ap=h>=12?"PM":"AM";h=h%12||12;return h+":"+p[1]+" "+ap}
+
+  function render(){
+    var l=$("list");
+    if(!alarms.length){l.innerHTML='<p class="empty">কোনো অ্যালার্ম নেই। উপরে সময় দিয়ে সেট করুন।</p>';updateNext();return}
+    l.innerHTML="";
+    alarms.forEach(function(a){
+      var d=document.createElement("div");d.className="al";
+      d.innerHTML='<div><b></b><small></small></div><div class="row"><button class="ghost tg"></button><button class="del">মুছুন</button></div>';
+      d.querySelector("b").textContent=fmt(a.t);
+      d.querySelector("small").textContent=(a.n||"অ্যালার্ম")+" · "+(a.d?"প্রতিদিন":"একবার");
+      var tg=d.querySelector(".tg");tg.textContent=a.on?"চালু":"বন্ধ";tg.style.color=a.on?"var(--ok)":"var(--mute)";
+      tg.onclick=function(){a.on=!a.on;save();render()};
+      d.querySelector(".del").onclick=function(){alarms=alarms.filter(function(x){return x.id!==a.id});save();render()};
+      l.appendChild(d);
+    });
+    updateNext();
+  }
+
+  function audio(){
+    if(!ctx){var C=window.AudioContext||window.webkitAudioContext;if(C)ctx=new C()}
+    if(ctx&&ctx.state==="suspended")ctx.resume();
+  }
+  async function keepAwake(){
+    try{if(navigator.wakeLock&&!wake)wake=await navigator.wakeLock.request("screen")}catch(e){}
+  }
+  document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"&&alarms.some(function(a){return a.on})){wake=null;keepAwake()}});
+
+  // ---------- কাস্টম সময় বাছাই (স্টেপার + AM/PM) ----------
+  var P={h:6,m:0,p:"AM"};
+  function drawP(){
+    $("hh").value=P.h;$("mm").value=pad(P.m);
+    $("am").classList.toggle("on",P.p==="AM");$("pm").classList.toggle("on",P.p==="PM");
+  }
+  function bump(k,d){
+    if(k==="h")P.h=((P.h-1+d+12)%12)+1;else P.m=(P.m+d+60)%60;
+    drawP();
+  }
+  function t24(){var h=P.h%12;if(P.p==="PM")h+=12;return pad(h)+":"+pad(P.m)}
+  Array.prototype.forEach.call(document.querySelectorAll("button.st"),function(b){
+    var to=null,iv=null;
+    function clr(){clearTimeout(to);clearInterval(iv)}
+    b.addEventListener("pointerdown",function(e){
+      e.preventDefault();clr();
+      var k=b.dataset.k,d=+b.dataset.d;bump(k,d);
+      to=setTimeout(function(){iv=setInterval(function(){bump(k,d)},110)},400);
+    });
+    ["pointerup","pointerleave","pointercancel"].forEach(function(ev){b.addEventListener(ev,clr)});
+    b.addEventListener("contextmenu",function(e){e.preventDefault()});
+    b.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();bump(b.dataset.k,+b.dataset.d)}});
+  });
+  $("am").onclick=function(){P.p="AM";drawP()};
+  $("pm").onclick=function(){P.p="PM";drawP()};
+  ["hh","mm"].forEach(function(id){
+    var el=$(id);
+    el.addEventListener("focus",function(){el.select()});
+    el.addEventListener("input",function(){el.value=el.value.replace(/\D/g,"")});
+    el.addEventListener("change",function(){
+      var v=parseInt(el.value,10);
+      if(!isNaN(v)){
+        if(id==="hh"&&v>=1&&v<=12)P.h=v;
+        if(id==="mm"&&v>=0&&v<=59)P.m=v;
+      }
+      drawP();
+    });
+    el.addEventListener("keydown",function(e){
+      if(e.key==="ArrowUp"){e.preventDefault();bump(id==="hh"?"h":"m",1)}
+      if(e.key==="ArrowDown"){e.preventDefault();bump(id==="hh"?"h":"m",-1)}
+    });
+  });
+  drawP();
+
+  $("add").onclick=function(){
+    audio();keepAwake();
+    var t=t24();
+    alarms.push({id:Date.now(),t:t,n:$("n").value.trim(),d:$("daily").checked,on:true});
+    alarms.sort(function(a,b){return a.t<b.t?-1:1});
+    $("n").value="";save();render();
+  };
+  $("test").onclick=function(){audio();keepAwake();ring("টেস্ট")};
+
+  function newQ(){
+    var r=function(lo,hi){return lo+Math.floor(Math.random()*(hi-lo+1))};
+    var a,b,op;
+    if(Math.random()<0.5){a=r(10,50);b=r(2,9);op="+";ans=a+b}
+    else{a=r(15,50);b=r(2,9);op="−";ans=a-b}
+    $("q").textContent=a+" "+op+" "+b+" = ?";$("ans").value="";$("ans").focus();
+  }
+  function beep(){
+    audio();
+    if(!ctx)return;
+    var secs=(Date.now()-startAt)/1000;
+    var vol=Math.min(1,0.1+secs/45*0.9); // ৪৫ সেকেন্ডে পূর্ণ ভলিউম
+    var now=ctx.currentTime;
+    [880,660,880].forEach(function(f,i){
+      var o=ctx.createOscillator(),g=ctx.createGain();
+      o.type="square";o.frequency.value=f;
+      g.gain.setValueAtTime(vol*0.5,now+i*0.16);
+      g.gain.setValueAtTime(0.0001,now+i*0.16+0.12);
+      o.connect(g);g.connect(ctx.destination);
+      o.start(now+i*0.16);o.stop(now+i*0.16+0.13);
+    });
+    if(navigator.vibrate)navigator.vibrate([200,100,200]);
+  }
+  function ring(name,resumeStart){
+    if(ringing)return;
+    ringing=true;solved=0;startAt=resumeStart||Date.now();
+    try{localStorage.setItem("hs_ring",JSON.stringify({n:name||"",s:startAt}))}catch(e){}
+    $("rname").textContent=(name||"ওঠো!")+" — ওঠো!";
+    $("prog").textContent="সঠিক: ০/৩";
+    $("ring").classList.add("on");newQ();
+    beep();beepTimer=setInterval(beep,900);
+  }
+  function stop(){
+    try{localStorage.removeItem("hs_ring")}catch(e){}
+    clearInterval(beepTimer);ringing=null;
+    if(navigator.vibrate)navigator.vibrate(0);
+    $("ring").classList.remove("on");
+  }
+  function submit(){
+    if(!ringing)return;
+    if(parseInt($("ans").value,10)===ans){
+      solved++;$("prog").textContent="সঠিক: "+bn(solved)+"/৩";
+      if(solved>=3){stop();return}
+    }else{
+      solved=0;$("prog").textContent="ভুল! আবার প্রথম থেকে। সঠিক: ০/৩";
+    }
+    newQ();
+  }
+  $("go").onclick=submit;
+  $("ans").addEventListener("keydown",function(e){if(e.key==="Enter")submit()});
+
+  function greeting(h){
+    if(h>=4&&h<6)return "🌅 ভোর";
+    if(h>=6&&h<12)return "☀️ সুপ্রভাত";
+    if(h>=12&&h<16)return "🌤️ শুভ দুপুর";
+    if(h>=16&&h<18)return "🌇 শুভ বিকেল";
+    if(h>=18&&h<20)return "🌆 শুভ সন্ধ্যা";
+    return "🌙 শুভ রাত্রি";
+  }
+  function dateText(d){
+    try{return d.toLocaleDateString("bn-BD",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}
+    catch(e){return d.toDateString()}
+  }
+  function updateNext(){
+    var now=new Date(),best=null,name="";
+    alarms.forEach(function(a){
+      if(!a.on)return;
+      var p=a.t.split(":"),t=new Date(now.getFullYear(),now.getMonth(),now.getDate(),+p[0],+p[1],0,0);
+      if(t<=now)t=new Date(t.getTime()+86400000);
+      if(!best||t<best){best=t;name=a.n||"অ্যালার্ম"}
+    });
+    var el=$("next");
+    if(!best){el.textContent="কোনো অ্যালার্ম চালু নেই";return}
+    var m=Math.max(1,Math.round((best-now)/60000)),h=Math.floor(m/60);m=m%60;
+    var txt=(h?bn(h)+" ঘণ্টা ":"")+(m?bn(m)+" মিনিট ":"")+"পরে";
+    el.innerHTML="";
+    var b=document.createElement("b");b.textContent=name;
+    el.appendChild(b);el.appendChild(document.createTextNode(" · "+fmt(pad(best.getHours())+":"+pad(best.getMinutes()))+" · "+txt));
+  }
+
+  var lastMin=-1,lastSec=-1;
+
+  // উইন্ডো বন্ধ থাকা অবস্থায় অ্যালার্মের সময় পেরিয়ে গেলে, আবার খুললেই বাজবে
+  function checkMissed(){
+    var seen=0;try{seen=+localStorage.getItem("hs_seen")||0}catch(e){}
+    var now=Date.now();
+    if(!seen||now-seen>6*3600e3)return;
+    var n=new Date(),missed=null;
+    alarms.forEach(function(a){
+      if(!a.on)return;
+      var p=a.t.split(":"),o=new Date(n.getFullYear(),n.getMonth(),n.getDate(),+p[0],+p[1],0,0);
+      if(o>n)o=new Date(o.getTime()-86400000);
+      var key=o.toDateString()+pad(o.getHours())+":"+pad(o.getMinutes());
+      if(o.getTime()>seen&&now-o.getTime()<3*3600e3&&fired[a.id]!==key){
+        fired[a.id]=key;
+        if(!a.d){a.on=false}
+        missed=a;
+      }
+    });
+    if(missed){
+      try{localStorage.setItem("hs_fired",JSON.stringify(fired))}catch(e){}
+      save();render();ring(missed.n);
+    }
+  }
+  // বাজার সময় ট্যাব/উইন্ডো বন্ধ করতে গেলে ব্রাউজার সতর্ক করবে
+  window.addEventListener("beforeunload",function(e){
+    if(ringing){e.preventDefault();e.returnValue="";return ""}
+  });
+  function tick(){
+    var d=new Date(),hm=pad(d.getHours())+":"+pad(d.getMinutes());
+    var h12=d.getHours()%12||12;
+    $("hm").textContent=h12+":"+pad(d.getMinutes());
+    $("sec").textContent=pad(d.getSeconds());
+    $("ap").textContent=d.getHours()>=12?"PM":"AM";
+    if(d.getMinutes()!==lastMin){
+      lastMin=d.getMinutes();
+      $("greet").textContent=greeting(d.getHours());
+      $("date").textContent=dateText(d);
+      updateNext();
+    }
+    if(d.getSeconds()!==lastSec){lastSec=d.getSeconds();try{localStorage.setItem("hs_seen",String(Date.now()))}catch(e){}}
+    var day=d.toDateString();
+    alarms.forEach(function(a){
+      if(a.on&&a.t===hm&&fired[a.id]!==day+hm){
+        fired[a.id]=day+hm;
+        try{localStorage.setItem("hs_fired",JSON.stringify(fired))}catch(e){}
+        if(!a.d){a.on=false;save();render()}
+        ring(a.n);
+      }
+    });
+  }
+  try{fired=JSON.parse(localStorage.getItem("hs_fired")||"{}")}catch(e){fired={}}
+  // রিলোডের পর শব্দ চালু করতে প্রথম ট্যাপ/কী-প্রেসেই অডিও আনলক হবে
+  ["pointerdown","keydown","touchstart"].forEach(function(ev){document.addEventListener(ev,audio,{passive:true})});
+  render();
+  // রিলোড দিলেও আগের অ্যালার্ম চলতে থাকবে — ম্যাথ সল্ভ না করা পর্যন্ত বন্ধ হবে না
+  try{
+    var pr=JSON.parse(localStorage.getItem("hs_ring")||"null");
+    if(pr&&pr.s)ring(pr.n,pr.s);
+  }catch(e){}
+  checkMissed();
+  tick();setInterval(tick,250);
+})();
+</script>
+</body>
+</html>
