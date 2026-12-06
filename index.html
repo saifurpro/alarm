@@ -497,15 +497,23 @@ input[type=text]{padding:12px 14px}
   }
   // শুরুতে +৩ মিনিট, শেষে −৩ মিনিট (সতর্কতা)
   function win(c,y,m,d){
-    var t=raw(c,y,m,d),ds=t.noon+2/60+MG,ms=t.sunset+2/60+MG;
+    var t=raw(c,y,m,d),nf=raw(c,y,m,d+1).fajr+24,ds=t.noon+2/60+MG,ms=t.sunset+2/60+MG,
+        mid=(t.sunset+nf)/2; // মাগরিব থেকে সুবহে সাদিক পর্যন্ত রাতের মধ্যভাগ
     return{
-      tahajjud:[3,t.fajr-MG],fajr:[t.fajr+MG,t.sunrise-MG],dhuhr:[ds,t.asr-MG],asr:[t.asr+MG,t.sunset-MG],
-      maghrib:[ms,t.isha-MG],isha:[t.isha,27]};
+      fajr:[t.fajr+MG,t.sunrise-MG],dhuhr:[ds,t.asr-MG],asr:[t.asr+MG,t.sunset-MG],
+      maghrib:[ms,t.isha-MG],isha:[t.isha,nf-MG],tahajjud:[mid+MG,nf-MG]};
+  }
+  function curOf(c,n){
+    var w=win(c,n.y,n.m,n.d),wp=win(c,n.y,n.m,n.d-1),now=n.h,out=[];
+    PN.forEach(function(p){var k=p[0],r=w[k];
+      if(now>=r[0]&&now<r[1])out.push({k:k,s:r[0],e:r[1]});
+      if(k==="isha"||k==="tahajjud"){var q=wp[k];if(now>=q[0]-24&&now<q[1]-24)out.push({k:k,s:q[0]-24,e:q[1]-24})}});
+    return{w:w,now:now,cur:out};
   }
   function bdDate(){var n=new Date(Date.now()+6*36e5);return{y:n.getUTCFullYear(),m:n.getUTCMonth(),d:n.getUTCDate(),h:n.getUTCHours()+n.getUTCMinutes()/60}}
   function hmStr(t){var m=Math.round(((t%24)+24)%24*60);return pad(Math.floor(m/60)%24)+":"+pad(m%60)}
   function pStart(key,cn){var n=bdDate();return hmStr(win(CITY[cn],n.y,n.m,n.d)[key][0])}
-  var PN=[["tahajjud","তাহাজ্জুদ"],["fajr","ফজর"],["dhuhr","যোহর"],["asr","আসর"],["maghrib","মাগরিব"],["isha","এশা"]];
+  var PN=[["fajr","ফজর"],["dhuhr","যোহর"],["asr","আসর"],["maghrib","মাগরিব"],["isha","এশা"],["tahajjud","তাহাজ্জুদ"]];
   function chime(name){
     audio();
     if(ctx){var now=ctx.currentTime;
@@ -520,14 +528,15 @@ input[type=text]{padding:12px 14px}
   }
   $("toast").onclick=function(){$("toast").classList.remove("on")};
   function durTxt(h){var m=Math.max(0,Math.round(h*60)),hh=Math.floor(m/60),mm=m%60;return m<1?"১ মিনিটেরও কম":(hh?bn(hh)+" ঘণ্টা ":"")+(mm?bn(mm)+" মিনিট":"")}
-  function pwUpdate(w,now,cur){
+  function pwUpdate(cur,w,now){
     var el=$("pw");if(!el)return;
     var nameOf=function(k){return PN.filter(function(p){return p[0]===k})[0][1]};
-    if(cur){
-      var st=(cur==="isha"&&now<3)?w.isha[0]-24:w[cur][0],e=(cur==="isha"&&now<3)?3:w[cur][1];
-      var pc=Math.max(0,Math.min(100,(now-st)/(e-st)*100));
+    if(cur.length){
+      var nm=cur.map(function(x){return nameOf(x.k)}).join(" ও "),
+          st=Math.min.apply(null,cur.map(function(x){return x.s})),e=Math.min.apply(null,cur.map(function(x){return x.e})),
+          pc=Math.max(0,Math.min(100,(now-st)/(e-st)*100));
       el.innerHTML='<div class="pt"><span class="tag">🕌 এখন চলছে</span><span>শুরু '+fmt(hmStr(st))+'</span></div>'+
-        '<div class="pm"><div class="pn">'+nameOf(cur)+'</div><div class="pq"><b>'+durTxt(e-now)+' বাকি</b><small>শেষ '+fmt(hmStr(e))+'</small></div></div>'+
+        '<div class="pm"><div class="pn">'+nm+'</div><div class="pq"><b>'+durTxt(e-now)+' বাকি</b><small>শেষ '+fmt(hmStr(e))+'</small></div></div>'+
         '<div class="pbar"><i style="width:'+pc.toFixed(1)+'%"></i></div>';
       return}
     var nx=null;PN.forEach(function(p){if(!nx&&w[p[0]][0]>now)nx=p[0]});
@@ -535,14 +544,13 @@ input[type=text]{padding:12px 14px}
       '<div class="pm"><div class="pn">'+nameOf(nx)+'</div><div class="pq"><b>'+durTxt(w[nx][0]-now)+' পরে</b><small>শুরু হবে</small></div></div>':'🕌 নামাজের সময়সূচি';
   }
   function prayRender(){
-    var n=bdDate(),w=win(CITY[city],n.y,n.m,n.d),now=n.h,cur=null;
-    if(now<3)cur="isha";else PN.forEach(function(p){var r=w[p[0]];if(now>=r[0]&&now<r[1])cur=p[0]});
-    pwUpdate(w,now,cur);
+    var n=bdDate(),o=curOf(CITY[city],n),w=o.w,now=n.h,curs=o.cur.map(function(x){return x.k});
+    pwUpdate(o.cur,w,now);
     var box=$("plist");box.innerHTML="";
     PN.forEach(function(p,i){
-      var r=w[p[0]],row=document.createElement("div");row.className="pr"+(p[0]===cur?" cur":"");
+      var r=w[p[0]],row=document.createElement("div");row.className="pr"+(curs.indexOf(p[0])>=0?" cur":"");
       var a=document.createElement("div"),nm=document.createElement("div"),tm=document.createElement("div");
-      nm.className="nm";nm.textContent=p[1]+(p[0]===cur?" · এখন":"");
+      nm.className="nm";nm.textContent=p[1]+(curs.indexOf(p[0])>=0?" · এখন":"");
       tm.className="tm";tm.innerHTML="শুরু <b>"+fmt(hmStr(r[0]))+"</b> · শেষ <b>"+fmt(hmStr(r[1]))+"</b>";
       a.appendChild(nm);a.appendChild(tm);
       var ex=alarms.filter(function(x){return x.p===p[0]&&x.c===city})[0];
