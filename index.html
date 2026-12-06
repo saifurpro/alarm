@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>ঘুম ভাঙানো অ্যালার্ম</title>
+<title>ঘুম ভাঙানো অ্যালার্ম ও নামাজের সময়সূচি</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@500;600;700;800&display=swap">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
 --bg:#eef2f9;--card:#fff;--ink:#16213a;--mute:#66758f;--line:#e1e8f2;--sun:#f5b400;--sun2:#ff8a3d;--red:#d64545;--ok:#2f9e6b;--field:#f4f7fb;
 --shadow:0 1px 2px rgba(22,33,58,.04),0 8px 24px rgba(22,33,58,.07)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1424;--card:#18213a;--ink:#eef3fb;--mute:#93a5c6;--line:#2a3757;--field:#111a30;--shadow:0 1px 2px rgba(0,0,0,.3),0 10px 28px rgba(0,0,0,.35)}}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1424;--card:#18213a;--ink:#eef3fb;--mute:#93a5c6;--line:#2a3757;--field:#111a30;--shadow:0 1px 2px rgba(0,0,0,.3),0 10px 28px rgba(0,0,0,.35)}}
 *,*:before,*:after{box-sizing:inherit}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hind Siliguri",system-ui,sans-serif;line-height:1.5}
@@ -132,6 +132,33 @@ input[type=text]{padding:12px 14px}
 #ans{max-width:240px;text-align:center;font-size:2rem;}
 #prog{margin:10px 0;font-size:1.1rem}
 #ring button{background:#fff;color:#a82a2a;margin-top:14px;font-size:1.2rem}
+
+/* ---------- নামাজের সময়সূচি ---------- */
+.tabs2{display:flex;gap:8px;flex:none}
+.tabs2 button{flex:1;background:var(--field);color:var(--mute);border:1px solid var(--line);padding:9px;border-radius:14px}
+.tabs2 button.on{background:linear-gradient(135deg,var(--sun),var(--sun2));color:#2a1a00;border-color:transparent}
+.pc{display:none;flex:1;min-height:0;flex-direction:column}
+.col.pv .formc,.col.pv .listc{display:none}
+.col.pv .pc{display:flex}
+.cities{display:flex;gap:8px;margin:2px 0 8px}
+.cities button{padding:6px 14px;border-radius:999px;background:var(--field);color:var(--mute);border:1px solid var(--line);font-size:.9rem}
+.cities button.on{background:var(--ok);color:#fff;border-color:transparent}
+#plist{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none}
+#plist::-webkit-scrollbar{display:none}
+.pr{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 6px;border-top:1px solid var(--line);border-radius:10px}
+.pr:first-child{border-top:0}
+.pr .nm{font-weight:700;font-size:1.05rem}
+.pr .tm{font-family:"Inter",system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:.92rem;color:var(--mute)}
+.pr .tm b{color:var(--ink);font-weight:700}
+.pr.cur{background:rgba(47,158,107,.14)}
+.pr.cur .nm{color:var(--ok)}
+.pr button.ghost{padding:6px 10px;font-size:.8rem;white-space:nowrap}
+.pnote{margin:8px 2px 0;font-size:.76rem;color:var(--mute)}
+.pr.fb .nm{color:var(--red);font-size:.95rem}
+.fbh{margin:12px 6px 2px;font-weight:700;font-size:.95rem;color:var(--red)}
+.pr button.ghost.set{color:var(--ok);border-color:var(--ok)}
+#toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 12px);z-index:8;display:none;max-width:90%;padding:12px 18px;border-radius:16px;background:#1b2a52;color:#fff;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.35);cursor:pointer}
+#toast.on{display:block}
 </style>
 </head>
 <body>
@@ -147,11 +174,15 @@ input[type=text]{padding:12px 14px}
       <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M5 3 2 6M19 3l3 3"/></svg>
       <span id="next">কোনো অ্যালার্ম চালু নেই</span>
     </div>
+    <div class="next" id="pw" aria-live="polite">🕌 নামাজের সময় হিসাব হচ্ছে…</div>
   </section>
 
-  <div class="col">
+  <div class="col" id="col">
+    <div class="tabs2" role="tablist">
+      <button type="button" id="tabA" class="on">⏰ অ্যালার্ম</button>
+      <button type="button" id="tabP">🕌 নামাজের সময়সূচি</button>
+    </div>
     <div class="card formc">
-      <h2><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>নতুন অ্যালার্ম</h2>
       <label id="tl">সময়</label>
       <div class="tp" role="group" aria-labelledby="tl">
         <div class="unit">
@@ -183,8 +214,16 @@ input[type=text]{padding:12px 14px}
       <h2><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5"/></svg>আমার অ্যালার্ম</h2>
       <div id="list"></div>
     </div>
+
+    <div class="card pc">
+      <h2><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>আজকের নামাজের সময়</h2>
+      <div class="cities"><button type="button" data-c="dhaka" class="on">ঢাকা</button><button type="button" data-c="cumilla">কুমিল্লা</button></div>
+      <div id="plist"></div>
+    </div>
   </div>
 </main>
+
+<div id="toast" role="status" aria-live="polite"></div>
 
 <div id="ring" role="alertdialog" aria-live="assertive">
   <h2 id="rname">ওঠো!</h2>
@@ -385,7 +424,7 @@ input[type=text]{padding:12px 14px}
     });
     if(missed){
       try{localStorage.setItem("hs_fired",JSON.stringify(fired))}catch(e){}
-      save();render();ring(missed.n);
+      save();render();if(missed.p)chime(missed.n);else ring(missed.n);
     }
   }
   // বাজার সময় ট্যাব/উইন্ডো বন্ধ করতে গেলে ব্রাউজার সতর্ক করবে
@@ -402,7 +441,11 @@ input[type=text]{padding:12px 14px}
       lastMin=d.getMinutes();
       $("greet").textContent=greeting(d.getHours());
       $("date").textContent=dateText(d);
+      var chg=false;
+      alarms.forEach(function(a){if(a.p){var nt=pStart(a.p,a.c);if(nt!==a.t){a.t=nt;chg=true}}});
+      if(chg){alarms.sort(function(x,z){return x.t<z.t?-1:1});save();render()}
       updateNext();
+      prayRender();
     }
     if(d.getSeconds()!==lastSec){lastSec=d.getSeconds();try{localStorage.setItem("hs_seen",String(Date.now()))}catch(e){}}
     var day=d.toDateString();
@@ -411,7 +454,7 @@ input[type=text]{padding:12px 14px}
         fired[a.id]=day+hm;
         try{localStorage.setItem("hs_fired",JSON.stringify(fired))}catch(e){}
         if(!a.d){a.on=false;save();render()}
-        ring(a.n);
+        if(a.p)chime(a.n);else ring(a.n);
       }
     });
   }
@@ -424,6 +467,91 @@ input[type=text]{padding:12px 14px}
     var pr=JSON.parse(localStorage.getItem("hs_ring")||"null");
     if(pr&&pr.s)ring(pr.n,pr.s);
   }catch(e){}
+
+  // ---------- নামাজের সময়সূচি ----------
+  var CITY={dhaka:{n:"ঢাকা",lat:23.8103,lon:90.4125},cumilla:{n:"কুমিল্লা",lat:23.4607,lon:91.1809}},city="dhaka",RD=Math.PI/180,MG=3/60;
+  try{var sc=localStorage.getItem("hs_city");if(CITY[sc])city=sc}catch(e){}
+  function sunPos(y,m,d){
+    var D=Date.UTC(y,m,d,12)/864e5+2440587.5-2451545,g=(357.529+0.98560028*D)%360,q=(280.459+0.98564736*D)%360,
+    L=q+1.915*Math.sin(g*RD)+0.02*Math.sin(2*g*RD),e=23.439-4e-7*D,
+    ra=Math.atan2(Math.cos(e*RD)*Math.sin(L*RD),Math.cos(L*RD))/RD/15;ra=((ra%24)+24)%24;
+    var eq=q/15-ra;eq=((eq+12)%24+24)%24-12;
+    return{dec:Math.asin(Math.sin(e*RD)*Math.sin(L*RD)),eq:eq};
+  }
+  function raw(c,y,m,d){
+    var s=sunPos(y,m,d),lat=c.lat*RD,noon=12-s.eq-c.lon/15+6;
+    function h(v){v=(v-Math.sin(lat)*Math.sin(s.dec))/(Math.cos(lat)*Math.cos(s.dec));return Math.acos(Math.max(-1,Math.min(1,v)))/RD/15}
+    var sr=h(-Math.sin(0.833*RD)),aa=Math.atan(1/(2+Math.tan(Math.abs(lat-s.dec))));
+    return{fajr:noon-h(-Math.sin(18*RD)),sunrise:noon-sr,noon:noon,asr:noon+h(Math.sin(aa)),sunset:noon+sr,isha:noon+h(-Math.sin(18*RD))};
+  }
+  // শুরুতে +৩ মিনিট, শেষে −৩ মিনিট (সতর্কতা)
+  function win(c,y,m,d){
+    var t=raw(c,y,m,d),ds=t.noon+2/60+MG,ms=t.sunset+2/60+MG;
+    return{
+      tahajjud:[3,t.fajr-MG],fajr:[t.fajr+MG,t.sunrise-MG],dhuhr:[ds,t.asr-MG],asr:[t.asr+MG,t.sunset-MG],
+      maghrib:[ms,t.isha-MG],isha:[t.isha,27]};
+  }
+  function bdDate(){var n=new Date(Date.now()+6*36e5);return{y:n.getUTCFullYear(),m:n.getUTCMonth(),d:n.getUTCDate(),h:n.getUTCHours()+n.getUTCMinutes()/60}}
+  function hmStr(t){var m=Math.round(((t%24)+24)%24*60);return pad(Math.floor(m/60)%24)+":"+pad(m%60)}
+  function pStart(key,cn){var n=bdDate();return hmStr(win(CITY[cn],n.y,n.m,n.d)[key][0])}
+  var PN=[["tahajjud","তাহাজ্জুদ"],["fajr","ফজর"],["dhuhr","যোহর"],["asr","আসর"],["maghrib","মাগরিব"],["isha","এশা"]];
+  function chime(name){
+    audio();
+    if(ctx){var now=ctx.currentTime;
+      [523.25,659.25,783.99,1046.5].forEach(function(f,i){
+        var o=ctx.createOscillator(),g=ctx.createGain(),t0=now+i*0.45;o.type="sine";o.frequency.value=f;
+        g.gain.setValueAtTime(0.0001,t0);g.gain.exponentialRampToValueAtTime(0.35,t0+0.05);g.gain.exponentialRampToValueAtTime(0.0001,t0+1.4);
+        o.connect(g);g.connect(ctx.destination);o.start(t0);o.stop(t0+1.5);
+      });}
+    if(navigator.vibrate)navigator.vibrate(300);
+    var tt=$("toast");tt.textContent="🕌 "+(name||"নামাজ")+" নামাজের সময় হয়েছে";tt.classList.add("on");
+    clearTimeout(tt._h);tt._h=setTimeout(function(){tt.classList.remove("on")},12000);
+  }
+  $("toast").onclick=function(){$("toast").classList.remove("on")};
+  function durTxt(h){var m=Math.max(0,Math.round(h*60)),hh=Math.floor(m/60),mm=m%60;return m<1?"১ মিনিটেরও কম":(hh?bn(hh)+" ঘণ্টা ":"")+(mm?bn(mm)+" মিনিট":"")}
+  function pwUpdate(w,now,cur){
+    var el=$("pw");if(!el)return;
+    var nameOf=function(k){return PN.filter(function(p){return p[0]===k})[0][1]};
+    if(cur){var e=(cur==="isha"&&now<3)?3:w[cur][1];
+      el.innerHTML="🕌 এখন <b>"+nameOf(cur)+"</b> এর ওয়াক্ত · শেষ "+fmt(hmStr(e))+" · <b>"+durTxt(e-now)+"</b> বাকি";return}
+    var nx=null;PN.forEach(function(p){if(!nx&&w[p[0]][0]>now)nx=p[0]});
+    el.innerHTML=nx?"🕌 পরবর্তী <b>"+nameOf(nx)+"</b> · শুরু "+fmt(hmStr(w[nx][0]))+" · <b>"+durTxt(w[nx][0]-now)+"</b> পরে":"🕌 নামাজের সময়সূচি";
+  }
+  function prayRender(){
+    var n=bdDate(),w=win(CITY[city],n.y,n.m,n.d),now=n.h,cur=null;
+    if(now<3)cur="isha";else PN.forEach(function(p){var r=w[p[0]];if(now>=r[0]&&now<r[1])cur=p[0]});
+    pwUpdate(w,now,cur);
+    var box=$("plist");box.innerHTML="";
+    PN.forEach(function(p,i){
+      var r=w[p[0]],row=document.createElement("div");row.className="pr"+(p[0]===cur?" cur":"");
+      var a=document.createElement("div"),nm=document.createElement("div"),tm=document.createElement("div");
+      nm.className="nm";nm.textContent=p[1]+(p[0]===cur?" · এখন":"");
+      tm.className="tm";tm.innerHTML="শুরু <b>"+fmt(hmStr(r[0]))+"</b> · শেষ <b>"+fmt(hmStr(r[1]))+"</b>";
+      a.appendChild(nm);a.appendChild(tm);
+      var ex=alarms.filter(function(x){return x.p===p[0]&&x.c===city})[0];
+      var b=document.createElement("button");b.className="ghost"+(ex?" set":"");b.textContent=ex?"✓ অ্যালার্ম সেট":"⏰ অ্যালার্ম";
+      b.setAttribute("aria-label",p[1]+" নামাজের অ্যালার্ম");
+      b.onclick=function(){
+        audio();keepAwake();
+        if(ex){alarms=alarms.filter(function(x){return x!==ex})}
+        else{alarms.push({id:Date.now()+i,t:hmStr(r[0]),n:p[1],d:true,on:true,p:p[0],c:city});alarms.sort(function(x,z){return x.t<z.t?-1:1})}
+        save();render();prayRender();
+      };
+      row.appendChild(a);row.appendChild(b);box.appendChild(row);
+    });
+  }
+  function setTab(p){
+    $("col").classList.toggle("pv",p);$("tabP").classList.toggle("on",p);$("tabA").classList.toggle("on",!p);
+    if(p)prayRender();
+  }
+  $("tabA").onclick=function(){setTab(false)};
+  $("tabP").onclick=function(){setTab(true)};
+  Array.prototype.forEach.call(document.querySelectorAll(".cities button"),function(b){
+    b.onclick=function(){city=b.dataset.c;try{localStorage.setItem("hs_city",city)}catch(e){}
+      Array.prototype.forEach.call(document.querySelectorAll(".cities button"),function(x){x.classList.toggle("on",x.dataset.c===city)});prayRender()};
+    b.classList.toggle("on",b.dataset.c===city);
+  });
+  prayRender();
   checkMissed();
   tick();setInterval(tick,250);
 })();
