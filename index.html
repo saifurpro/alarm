@@ -23,8 +23,17 @@ main{max-width:480px;margin:0 auto;padding:16px 16px 40px}
   box-shadow:0 18px 40px rgba(18,27,56,.35)}
 .hero:before{content:"";position:absolute;right:-40px;top:-40px;width:160px;height:160px;border-radius:50%;
   background:radial-gradient(circle,rgba(255,214,102,.55),rgba(255,214,102,0) 70%);pointer-events:none}
-.greet{display:inline-flex;align-items:center;gap:8px;font-size:.95rem;font-weight:600;padding:5px 12px;border-radius:999px;
-  background:rgba(255,255,255,.14);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.greet{--g1:#f6b93b;--g2:#e58e26;--gs:rgba(246,185,59,.45);display:inline-flex;align-self:flex-start;width:fit-content;max-width:100%;align-items:center;gap:9px;font-size:1rem;font-weight:700;padding:5px 16px 5px 6px;border-radius:999px;color:#fff;
+  background:linear-gradient(135deg,var(--g1),var(--g2));border:1px solid rgba(255,255,255,.35);
+  box-shadow:0 6px 18px var(--gs),inset 0 1px 0 rgba(255,255,255,.4);text-shadow:0 1px 2px rgba(0,0,0,.28);position:relative;z-index:1}
+.greet .gi{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;font-size:1.05rem;line-height:1;font-style:normal;text-shadow:none;
+  background:rgba(255,255,255,.32);box-shadow:inset 0 0 0 1px rgba(255,255,255,.45)}
+.greet[data-t="dawn"]{--g1:#ff7e5f;--g2:#e8567a;--gs:rgba(255,126,95,.45)}
+.greet[data-t="morning"]{--g1:#f6b93b;--g2:#e58e26;--gs:rgba(246,185,59,.45)}
+.greet[data-t="noon"]{--g1:#38b6ff;--g2:#2f6fe0;--gs:rgba(56,182,255,.45)}
+.greet[data-t="afternoon"]{--g1:#ff9a44;--g2:#e4572e;--gs:rgba(255,154,68,.45)}
+.greet[data-t="evening"]{--g1:#b05fd0;--g2:#e0568a;--gs:rgba(176,95,208,.45)}
+.greet[data-t="night"]{--g1:#5b6cf0;--g2:#2d3482;--gs:rgba(91,108,240,.45)}
 .clock{display:flex;align-items:flex-end;gap:10px;margin:14px 0 2px;font-family:"Inter","Hind Siliguri",system-ui,sans-serif;font-variant-numeric:tabular-nums}
 #hm{font-size:4.4rem;font-weight:800;letter-spacing:-.03em;line-height:1}
 .side{display:flex;flex-direction:column;gap:4px;padding-bottom:6px}
@@ -78,10 +87,11 @@ main{height:100dvh;max-width:1000px;margin:0 auto;padding:12px 14px;display:flex
 #list::-webkit-scrollbar{display:none}
 .frow{display:flex;gap:10px}
 .tp{display:flex;align-items:center;gap:6px;user-select:none;-webkit-user-select:none}
-.unit{display:flex;flex-direction:column;align-items:center;gap:2px}
-button.st{width:68px;padding:2px 0;border-radius:10px;background:var(--field);color:var(--mute);border:1px solid var(--line);font-size:.7rem;line-height:1.5;touch-action:manipulation}
+.unit{display:flex;flex-direction:row;align-items:center;gap:4px}
+.stk{display:flex;flex-direction:column;gap:4px}
+button.st{width:34px;height:30px;padding:0;display:grid;place-items:center;border-radius:10px;background:var(--field);color:var(--mute);border:1px solid var(--line);font-size:.7rem;line-height:1.5;touch-action:manipulation}
 button.st:hover{filter:none;color:var(--ink)}
-.unit input{width:68px;text-align:center;font-family:"Inter",system-ui,sans-serif;font-size:2rem;font-weight:700;padding:0;border:0;background:transparent;line-height:1.2}
+.unit input[type=text]{width:56px;min-width:0;box-sizing:border-box;text-align:center;font-family:"Inter",system-ui,sans-serif;font-size:2rem;font-weight:700;padding:0;border:0;background:transparent;line-height:1.2}
 .colon{font-size:1.8rem;font-weight:700;color:var(--mute);padding-bottom:2px}
 .apm{display:flex;flex-direction:column;gap:6px;margin-left:10px}
 button.ap{padding:8px 16px;border-radius:12px;background:var(--field);color:var(--mute);border:1px solid var(--line);font-size:.9rem;font-weight:700}
@@ -111,7 +121,8 @@ input[type=text]{padding:12px 14px}
 }
 @media (max-height:600px){
   .hero{padding:12px 16px 10px}
-  .greet{font-size:.8rem;padding:3px 10px}
+  .greet{font-size:.85rem;padding:3px 12px 3px 4px}
+  .greet .gi{width:24px;height:24px;font-size:.9rem}
   #date{font-size:.9rem}
   .next{margin-top:8px;font-size:.85rem}
   .card{padding:10px 14px}
@@ -187,11 +198,8 @@ input[type=text]{padding:12px 14px}
       <span class="side"><span id="sec">--</span><span id="ap">--</span></span>
     </div>
     <div id="date">&nbsp;</div>
-    <div class="next">
-      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M5 3 2 6M19 3l3 3"/></svg>
-      <span id="next">কোনো অ্যালার্ম চালু নেই</span>
-    </div>
     <div class="pwc" id="pw" aria-live="polite">🕌 নামাজের সময় হিসাব হচ্ছে…</div>
+    <div class="pwc" id="myal" aria-live="polite"><div class="pt"><span class="tag nx">⏰ আমার অ্যালার্ম</span></div><div class="pm"><div class="pn" style="font-size:1.1rem">কোনো অ্যালার্ম চালু নেই</div></div></div>
   </section>
 
   <div class="col" id="col">
@@ -203,15 +211,19 @@ input[type=text]{padding:12px 14px}
       <label id="tl">সময়</label>
       <div class="tp" role="group" aria-labelledby="tl">
         <div class="unit">
-          <button type="button" class="st" data-k="h" data-d="1" aria-label="ঘণ্টা বাড়াও">▲</button>
           <input id="hh" type="text" inputmode="numeric" maxlength="2" aria-label="ঘণ্টা" value="6">
-          <button type="button" class="st" data-k="h" data-d="-1" aria-label="ঘণ্টা কমাও">▼</button>
+          <div class="stk">
+            <button type="button" class="st" data-k="h" data-d="1" aria-label="ঘণ্টা বাড়াও">▲</button>
+            <button type="button" class="st" data-k="h" data-d="-1" aria-label="ঘণ্টা কমাও">▼</button>
+          </div>
         </div>
         <span class="colon">:</span>
         <div class="unit">
-          <button type="button" class="st" data-k="m" data-d="1" aria-label="মিনিট বাড়াও">▲</button>
           <input id="mm" type="text" inputmode="numeric" maxlength="2" aria-label="মিনিট" value="00">
-          <button type="button" class="st" data-k="m" data-d="-1" aria-label="মিনিট কমাও">▼</button>
+          <div class="stk">
+            <button type="button" class="st" data-k="m" data-d="1" aria-label="মিনিট বাড়াও">▲</button>
+            <button type="button" class="st" data-k="m" data-d="-1" aria-label="মিনিট কমাও">▼</button>
+          </div>
         </div>
         <div class="apm" role="group" aria-label="AM বা PM">
           <button type="button" id="am" class="ap on">AM</button>
@@ -404,20 +416,21 @@ input[type=text]{padding:12px 14px}
     catch(e){return d.toDateString()}
   }
   function updateNext(){
-    var now=new Date(),best=null,name="";
+    var now=new Date(),best=null,al=null,el=$("myal");
+    if(!el)return;
     alarms.forEach(function(a){
-      if(!a.on)return;
+      if(!a.on||a.p)return;
       var p=a.t.split(":"),t=new Date(now.getFullYear(),now.getMonth(),now.getDate(),+p[0],+p[1],0,0);
       if(t<=now)t=new Date(t.getTime()+86400000);
-      if(!best||t<best){best=t;name=a.n||"অ্যালার্ম"}
+      if(!best||t<best){best=t;al=a}
     });
-    var el=$("next");
-    if(!best){el.textContent="কোনো অ্যালার্ম চালু নেই";return}
+    var head='<div class="pt"><span class="tag nx">⏰ আমার অ্যালার্ম</span>';
+    if(!best){el.innerHTML=head+'</div><div class="pm"><div class="pn" style="font-size:1.1rem">কোনো অ্যালার্ম চালু নেই</div></div>';return}
     var m=Math.max(1,Math.round((best-now)/60000)),h=Math.floor(m/60);m=m%60;
-    var txt=(h?bn(h)+" ঘণ্টা ":"")+(m?bn(m)+" মিনিট ":"")+"পরে";
-    el.innerHTML="";
-    var b=document.createElement("b");b.textContent=name;
-    el.appendChild(b);el.appendChild(document.createTextNode(" · "+fmt(pad(best.getHours())+":"+pad(best.getMinutes()))+" · "+txt));
+    var txt=(h?bn(h)+" ঘণ্টা ":"")+(m?bn(m)+" মিনিট":"");
+    var d=document.createElement("div");d.textContent=al.n||"অ্যালার্ম";
+    var tm=fmt(pad(best.getHours())+":"+pad(best.getMinutes()));
+    el.innerHTML=head+'<span>'+tm+'</span></div><div class="pm"><div class="pn">'+d.innerHTML+'</div><div class="pq"><b>'+txt+' বাকি</b><small>'+(al.d?"প্রতিদিন":"একবার")+'</small></div></div>';
   }
 
   var lastMin=-1,lastSec=-1;
@@ -456,7 +469,9 @@ input[type=text]{padding:12px 14px}
     $("ap").textContent=d.getHours()>=12?"PM":"AM";
     if(d.getMinutes()!==lastMin){
       lastMin=d.getMinutes();
-      $("greet").textContent=greeting(d.getHours());
+      (function(){var hh=d.getHours(),g=greeting(hh),sp=g.indexOf(" "),el=$("greet"),
+        t=hh>=4&&hh<6?"dawn":hh>=6&&hh<12?"morning":hh>=12&&hh<16?"noon":hh>=16&&hh<18?"afternoon":hh>=18&&hh<20?"evening":"night";
+        if(el.getAttribute("data-t")!==t||!el.firstChild||el.firstChild.nodeType!==1){el.setAttribute("data-t",t);el.innerHTML='<i class="gi">'+g.slice(0,sp)+'</i><span>'+g.slice(sp+1)+'</span>'}})();
       $("date").textContent=dateText(d);
       var chg=false;
       alarms.forEach(function(a){if(a.p){var nt=pStart(a.p,a.c);if(nt!==a.t){a.t=nt;chg=true}}});
@@ -543,7 +558,9 @@ input[type=text]{padding:12px 14px}
           pc=Math.max(0,Math.min(100,(now-st)/(e-st)*100));
       el.innerHTML='<div class="pt"><span class="tag">🕌 এখন চলছে</span><span>শুরু '+fmt(hmStr(st))+'</span></div>'+
         '<div class="pm"><div class="pn">'+nm+'</div><div class="pq"><b>'+durTxt(e-now)+' বাকি</b><small>শেষ '+fmt(hmStr(e))+'</small></div></div>'+
-        '<div class="pbar"><i style="width:'+pc.toFixed(1)+'%"></i></div>';
+        '<div class="pbar"><i style="width:'+pc.toFixed(1)+'%"></i></div>'+
+        (function(){var nk=null;PN.forEach(function(p){if(!nk&&w[p[0]][0]>now)nk=p[0]});
+          return nk?'<div style="margin-top:8px;font-size:1rem;opacity:.95">⏳ পরবর্তী: <b>'+nameOf(nk)+'</b> · শুরু '+fmt(hmStr(w[nk][0]))+' ('+durTxt(w[nk][0]-now)+' পরে)</div>':''})();
       return}
     var nx=null;PN.forEach(function(p){if(!nx&&w[p[0]][0]>now)nx=p[0]});
     el.innerHTML=nx?'<div class="pt"><span class="tag nx">⏳ পরবর্তী ওয়াক্ত</span><span>শুরু '+fmt(hmStr(w[nx][0]))+'</span></div>'+
