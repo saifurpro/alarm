@@ -233,6 +233,7 @@ input[type=text]{padding:12px 14px}
       <label for="n">নাম</label>
       <input id="n" type="text" placeholder="যেমন: ফজর / অফিস" maxlength="30">
       <label class="chk"><input id="daily" type="checkbox" checked> প্রতিদিন বাজবে</label>
+      <label class="chk"><input id="math" type="checkbox" checked> 🧮 ম্যাথ সল্ভ করে বন্ধ করতে হবে</label>
       <div class="btns">
         <button class="full" id="add">অ্যালার্ম সেট করো</button>
         <button class="full test" id="test">টেস্ট</button>
@@ -256,11 +257,12 @@ input[type=text]{padding:12px 14px}
 
 <div id="ring" role="alertdialog" aria-live="assertive">
   <h2 id="rname">ওঠো!</h2>
-  <div>বন্ধ করতে ৩টি অঙ্ক পরপর ঠিক করো</div>
+  <div id="rhint">বন্ধ করতে ৩টি অঙ্ক পরপর ঠিক করো</div>
   <div id="q"></div>
   <input id="ans" type="text" inputmode="numeric" autocomplete="off" aria-label="উত্তর">
   <div id="prog"></div>
   <button id="go">জমা দাও</button>
+  <button id="plain" style="display:none">⏹ অ্যালার্ম বন্ধ করো</button>
 </div>
 
 <script>
@@ -279,9 +281,12 @@ input[type=text]{padding:12px 14px}
     l.innerHTML="";
     own.forEach(function(a){
       var d=document.createElement("div");d.className="al";
-      d.innerHTML='<div><b></b><small></small></div><div class="row"><button class="ghost tg"></button><button class="del">মুছুন</button></div>';
+      d.innerHTML='<div><b></b><small></small></div><div class="row"><button class="ghost mt"></button><button class="ghost tg"></button><button class="del">মুছুন</button></div>';
       d.querySelector("b").textContent=fmt(a.t);
-      d.querySelector("small").textContent=(a.n||"অ্যালার্ম")+" · "+(a.d?"প্রতিদিন":"একবার");
+      d.querySelector("small").textContent=(a.n||"অ্যালার্ম")+" · "+(a.d?"প্রতিদিন":"একবার")+" · "+(a.m===false?"ম্যাথ ছাড়া":"ম্যাথ সহ");
+      var mt=d.querySelector(".mt");mt.textContent=a.m===false?"🧮 বন্ধ":"🧮 চালু";mt.style.color=a.m===false?"var(--mute)":"var(--ok)";
+      mt.setAttribute("aria-label","ম্যাথ সল্ভ চালু/বন্ধ করুন");
+      mt.onclick=function(){a.m=(a.m===false);save();render()};
       var tg=d.querySelector(".tg");tg.textContent=a.on?"চালু":"বন্ধ";tg.style.color=a.on?"var(--ok)":"var(--mute)";
       tg.onclick=function(){a.on=!a.on;save();render()};
       d.querySelector(".del").onclick=function(){alarms=alarms.filter(function(x){return x.id!==a.id});save();render()};
@@ -346,11 +351,11 @@ input[type=text]{padding:12px 14px}
   $("add").onclick=function(){
     audio();keepAwake();
     var t=t24();
-    alarms.push({id:Date.now(),t:t,n:$("n").value.trim(),d:$("daily").checked,on:true});
+    alarms.push({id:Date.now(),t:t,n:$("n").value.trim(),d:$("daily").checked,m:$("math").checked,on:true});
     alarms.sort(function(a,b){return a.t<b.t?-1:1});
     $("n").value="";save();render();
   };
-  $("test").onclick=function(){audio();keepAwake();ring("টেস্ট")};
+  $("test").onclick=function(){audio();keepAwake();ring("টেস্ট",0,!$("math").checked)};
 
   function newQ(){
     var r=function(lo,hi){return lo+Math.floor(Math.random()*(hi-lo+1))};
@@ -375,13 +380,17 @@ input[type=text]{padding:12px 14px}
     });
     if(navigator.vibrate)navigator.vibrate([200,100,200]);
   }
-  function ring(name,resumeStart){
+  function ring(name,resumeStart,noMath){
     if(ringing)return;
     ringing=true;solved=0;startAt=resumeStart||Date.now();
-    try{localStorage.setItem("hs_ring",JSON.stringify({n:name||"",s:startAt}))}catch(e){}
+    try{localStorage.setItem("hs_ring",JSON.stringify({n:name||"",s:startAt,nm:!!noMath}))}catch(e){}
     $("rname").textContent=(name||"ওঠো!")+" — ওঠো!";
     $("prog").textContent="সঠিক: ০/৩";
-    $("ring").classList.add("on");newQ();
+    var mv=noMath?"none":"";
+    ["rhint","q","ans","prog","go"].forEach(function(i){$(i).style.display=mv});
+    $("plain").style.display=noMath?"":"none";
+    $("ring").classList.add("on");
+    if(noMath){$("plain").focus()}else{newQ()}
     beep();beepTimer=setInterval(beep,900);
   }
   function stop(){
@@ -401,6 +410,7 @@ input[type=text]{padding:12px 14px}
     newQ();
   }
   $("go").onclick=submit;
+  $("plain").onclick=function(){if(ringing)stop()};
   $("ans").addEventListener("keydown",function(e){if(e.key==="Enter")submit()});
 
   function greeting(h){
@@ -454,7 +464,7 @@ input[type=text]{padding:12px 14px}
     });
     if(missed){
       try{localStorage.setItem("hs_fired",JSON.stringify(fired))}catch(e){}
-      save();render();if(missed.p)chime(missed.n);else ring(missed.n);
+      save();render();if(missed.p)chime(missed.n);else ring(missed.n,0,missed.m===false);
     }
   }
   // বাজার সময় ট্যাব/উইন্ডো বন্ধ করতে গেলে ব্রাউজার সতর্ক করবে
@@ -486,7 +496,7 @@ input[type=text]{padding:12px 14px}
         fired[a.id]=day+hm;
         try{localStorage.setItem("hs_fired",JSON.stringify(fired))}catch(e){}
         if(!a.d){a.on=false;save();render()}
-        if(a.p)chime(a.n);else ring(a.n);
+        if(a.p)chime(a.n);else ring(a.n,0,a.m===false);
       }
     });
   }
@@ -497,7 +507,7 @@ input[type=text]{padding:12px 14px}
   // রিলোড দিলেও আগের অ্যালার্ম চলতে থাকবে — ম্যাথ সল্ভ না করা পর্যন্ত বন্ধ হবে না
   try{
     var pr=JSON.parse(localStorage.getItem("hs_ring")||"null");
-    if(pr&&pr.s)ring(pr.n,pr.s);
+    if(pr&&pr.s)ring(pr.n,pr.s,pr.nm);
   }catch(e){}
 
   // ---------- নামাজের সময়সূচি ----------
